@@ -57,6 +57,14 @@ canvas.unlit{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:scr
 .bloom.wide{filter:blur(clamp(8px,1.4vw,16px));opacity:.62}
 .bloom.core{filter:blur(1.6px);opacity:.1}
 .bloom .cta{visibility:hidden}
+/* perf: flicker moved from the inner picture onto the blurred bloom layer itself (opacity x blur commute), so the blur is not recomputed every flick */
+.bloom .pic{animation:none}
+.bloom.ghost{animation:flickg .11s steps(2) infinite}
+.bloom.wide{animation:flickw .11s steps(2) infinite}
+.bloom.core{animation:flickc .11s steps(2) infinite}
+@keyframes flickg{0%{opacity:.13}50%{opacity:.12675}}
+@keyframes flickw{0%{opacity:.62}50%{opacity:.6045}}
+@keyframes flickc{0%{opacity:.1}50%{opacity:.0975}}
 .flash{background:radial-gradient(ellipse 70% 60% at 50% 50%,#cfe0d8 0%,#6e7d77 55%,#1d2321 100%);
   mix-blend-mode:screen;opacity:0;animation:flash .9s ease-out .34s}
 .hum{background:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.14) 40%,rgba(0,0,0,.18) 50%,rgba(0,0,0,.14) 60%,transparent 100%);
@@ -200,7 +208,8 @@ function makeSnow(W,H){
     x.putImageData(d,0,0);frames.push(c)}
 }
 var sctx=snow.getContext('2d');
-function tick(ts){if(ts-last>40&&frames.length){last=ts;fi=(fi+1+Math.floor(Math.random()*3))%frames.length;sctx.drawImage(frames[fi],0,0)}requestAnimationFrame(tick)}
+/* perf: same cadence as before (first frame more than 40ms after the last snow frame), but the page no longer polls requestAnimationFrame on every display frame: sleep ~30ms, then poll the few frames until due */
+function tick(ts){if(ts-last>40&&frames.length){last=ts;fi=(fi+1+Math.floor(Math.random()*3))%frames.length;sctx.drawImage(frames[fi],0,0);setTimeout(function(){requestAnimationFrame(tick)},30)}else requestAnimationFrame(tick)}
 
 draw();requestAnimationFrame(tick);
 var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(draw,120)});
