@@ -68,7 +68,7 @@ canvas.unlit{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:scr
 .flash{background:radial-gradient(ellipse 70% 60% at 50% 50%,#cfe0d8 0%,#6e7d77 55%,#1d2321 100%);
   mix-blend-mode:screen;opacity:0;animation:flash .9s ease-out .34s}
 .hum{background:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.14) 40%,rgba(0,0,0,.18) 50%,rgba(0,0,0,.14) 60%,transparent 100%);
-  height:45%;top:auto;bottom:-45%;inset-inline:0;animation:hum 9.5s linear 2.4s infinite}
+  height:45%;top:auto;bottom:-45%;inset-inline:0;animation:hum 9.5s steps(570) 2.4s infinite}
 .face{background:#0c0f0e;mix-blend-mode:screen}
 .glass{background:url("assets/v4-glass-wide.webp") center/cover no-repeat;mix-blend-mode:screen;opacity:.17;filter:contrast(1.2) brightness(.8)}
 @media (max-aspect-ratio:1/1){.glass{background-image:url("assets/v4-glass-tall.webp")}}
